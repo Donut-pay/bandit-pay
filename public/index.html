@@ -10,220 +10,543 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:#101116;
-  color:white;
-  font-family:Arial,sans-serif;
-  min-height:100vh;
-  display:grid;
-  place-items:center;
+  margin:0;background:#101116;color:white;
+  font-family:Arial,sans-serif;min-height:100vh;
+  padding:35px 16px;
 }
 .card{
-  width:min(900px,calc(100% - 32px));
-  background:#1b1d27;
-  border:1px solid #303240;
-  border-radius:16px;
-  padding:32px;
+  width:min(1150px,100%);margin:auto;
+  background:#1b1d27;border:1px solid #303240;
+  border-radius:16px;padding:28px;
 }
 h1{color:#a78bfa;margin:0 0 8px}
+h2{font-size:19px}
 p{color:#a1a1aa}
-label{display:block;margin:16px 0 7px}
-input,select{
-  width:100%;
-  padding:13px;
-  border-radius:8px;
-  border:1px solid #3b3d4b;
-  background:#11131a;
-  color:white;
-  font-size:15px;
+.hidden{display:none!important}
+.header{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;flex-wrap:wrap;
+  margin-bottom:25px;
 }
+input,select{
+  width:100%;padding:12px;border-radius:8px;
+  border:1px solid #3b3d4b;background:#11131a;
+  color:white;font-size:14px;
+}
+label{display:block;margin:14px 0 7px;color:#ddd}
 button{
-  padding:13px 18px;
-  border:0;
-  border-radius:8px;
-  background:#8b5cf6;
-  color:white;
-  font-weight:bold;
+  padding:11px 15px;border:0;border-radius:8px;
+  background:#8b5cf6;color:white;font-weight:bold;
   cursor:pointer;
 }
 button:hover{background:#7c3aed}
 button:disabled{opacity:.5;cursor:not-allowed}
-.primary{width:100%;margin-top:22px}
-#message{margin-top:16px;color:#fca5a5;min-height:18px}
-.small{font-size:12px;color:#777;margin-top:20px}
-.hidden{display:none}
-.header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
-  margin-bottom:30px;
-}
+.secondary{background:#353746}
+.danger{background:#991b1b}
+.primary{width:100%;margin-top:18px}
 .stats{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-  gap:15px;
-  margin:25px 0;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:14px;margin:25px 0;
 }
 .stat{
-  background:#11131a;
-  border:1px solid #303240;
-  border-radius:12px;
-  padding:20px;
+  background:#11131a;border:1px solid #303240;
+  border-radius:12px;padding:18px;
 }
-.stat h2{color:#a78bfa;margin:0 0 8px}
-.stat p{margin:0}
+.stat h2{color:#a78bfa;font-size:27px;margin:0 0 7px}
+.stat p{margin:0;font-size:13px}
+.section{
+  background:#151720;border:1px solid #303240;
+  padding:20px;border-radius:12px;margin-top:22px;
+}
+.formgrid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:14px;align-items:end;
+}
+#message,#dashboardMessage{margin-top:15px;color:#fca5a5}
+#successBox{
+  background:#17251d;border:1px solid #28633c;
+  border-radius:10px;padding:15px;margin-top:18px;
+  overflow-wrap:anywhere;
+}
+#newKey{font-family:monospace;color:#86efac}
+.tablewrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:800px}
+th,td{
+  text-align:left;padding:13px 10px;
+  border-bottom:1px solid #303240;font-size:13px;
+}
+th{color:#a78bfa}
+td{color:#ddd}
+.status{font-weight:bold}
+.active{color:#86efac}
+.expired{color:#fca5a5}
+.revoked{color:#f87171}
+.unredeemed{color:#facc15}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{font-size:12px;padding:8px 10px}
+.small{font-size:12px;color:#777}
+#dashboardMessage{white-space:pre-wrap}
 </style>
 </head>
 
 <body>
-<div class="card" id="app">
+<div class="card">
 
-  <section id="loginScreen">
-    <h1>Bandit Pay</h1>
-    <p>Administrator dashboard</p>
+<section id="loginScreen">
+  <h1>Bandit Pay</h1>
+  <p>Administrator dashboard</p>
 
-    <form id="loginForm">
-      <label for="email">Email address</label>
-      <input id="email" type="email" placeholder="Your admin email" required>
+  <form id="loginForm">
+    <label for="email">Email address</label>
+    <input id="email" type="email" placeholder="Your admin email" required>
 
-      <label for="password">Password</label>
-      <input id="password" type="password" placeholder="Your password" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="Your password" required>
 
-      <button class="primary" id="loginButton" type="submit">Sign in</button>
+    <button class="primary" id="loginButton" type="submit">Sign in</button>
+  </form>
+  <div id="message"></div>
+  <div class="small">Bandit Pay · Secure administrator access</div>
+</section>
+
+<section id="dashboardScreen" class="hidden">
+
+  <div class="header">
+    <div>
+      <h1>Bandit Pay</h1>
+      <p>Licence management dashboard</p>
+    </div>
+    <button id="logoutButton" class="secondary">Sign out</button>
+  </div>
+
+  <p id="adminEmail"></p>
+
+  <div class="stats">
+    <div class="stat">
+      <h2 id="activeCount">0</h2>
+      <p>Active licences</p>
+    </div>
+    <div class="stat">
+      <h2 id="expiredCount">0</h2>
+      <p>Expired licences</p>
+    </div>
+    <div class="stat">
+      <h2 id="redeemedCount">0</h2>
+      <p>Redeemed licences</p>
+    </div>
+    <div class="stat">
+      <h2 id="totalCount">0</h2>
+      <p>Total licences</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Generate a licence</h2>
+    <p>Create a new key for a customer.</p>
+
+    <form id="createForm">
+      <div class="formgrid">
+        <div>
+          <label for="duration">Licence duration</label>
+          <select id="duration">
+            <option value="7">7 days</option>
+            <option value="30">30 days</option>
+            <option value="90">90 days</option>
+            <option value="custom">Custom days</option>
+            <option value="lifetime">Lifetime</option>
+          </select>
+        </div>
+
+        <div id="customBox" class="hidden">
+          <label for="customDays">Number of days</label>
+          <input id="customDays" type="number" min="1" max="36500" placeholder="Example: 45">
+        </div>
+
+        <div>
+          <label for="note">Note (optional)</label>
+          <input id="note" maxlength="200" placeholder="Customer / order">
+        </div>
+      </div>
+
+      <button class="primary" id="createButton" type="submit">
+        Generate licence
+      </button>
     </form>
 
-    <div id="message"></div>
-    <div class="small">Bandit Pay · Secure administrator access</div>
-  </section>
+    <div id="successBox" class="hidden">
+      <p>Licence created! Copy this key now. It will not be shown again.</p>
+      <p id="newKey"></p>
+      <button id="copyKeyButton">Copy key</button>
+    </div>
+  </div>
 
-  <section id="dashboardScreen" class="hidden">
+  <div class="section">
     <div class="header">
       <div>
-        <h1>Bandit Pay</h1>
-        <p>Licence management dashboard</p>
+        <h2>All licences</h2>
+        <p>View and manage your generated keys.</p>
       </div>
-      <button id="logoutButton">Sign out</button>
+      <button id="refreshButton" class="secondary">Refresh</button>
     </div>
 
-    <h2>Welcome back!</h2>
-    <p id="adminEmail"></p>
+    <input id="searchBox" placeholder="Search by Minecraft username or note...">
 
-    <div class="stats">
-      <div class="stat">
-        <h2>—</h2>
-        <p>Active licences</p>
-      </div>
-      <div class="stat">
-        <h2>—</h2>
-        <p>Expired licences</p>
-      </div>
-      <div class="stat">
-        <h2>—</h2>
-        <p>Redeemed licences</p>
-      </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Note</th>
+            <th>Duration</th>
+            <th>Minecraft account</th>
+            <th>Status</th>
+            <th>Expiry</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="licenseRows">
+          <tr><td colspan="6">Loading licences...</td></tr>
+        </tbody>
+      </table>
     </div>
+  </div>
 
-    <p>Dashboard connected. Licence management is coming next.</p>
-    <div id="dashboardMessage"></div>
-  </section>
-
+  <div id="dashboardMessage"></div>
+</section>
 </div>
 
 <script>
-const SUPABASE_URL = "https://yuspmmdezbpolburxpsc.supabase.co";
+const SUPABASE_URL = "https://yuspmmdezbpolburxpsc.supabase.co/rest/v1/";
 const SUPABASE_ANON_KEY = "sb_publishable_gb8fwqykabbIutUrdLZr8w_l7YgySsg";
 
 const sb = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
   {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
+    auth:{
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true
     }
   }
 );
 
-const loginScreen = document.getElementById("loginScreen");
-const dashboardScreen = document.getElementById("dashboardScreen");
-const loginForm = document.getElementById("loginForm");
-const loginButton = document.getElementById("loginButton");
-const message = document.getElementById("message");
+const $ = id => document.getElementById(id);
+let licenses = [];
+let latestKey = "";
 
-function showDashboard(user) {
-  loginScreen.classList.add("hidden");
-  dashboardScreen.classList.remove("hidden");
-  document.getElementById("adminEmail").textContent =
-    "Logged in as " + user.email;
+function showDashboard(user){
+  $("loginScreen").classList.add("hidden");
+  $("dashboardScreen").classList.remove("hidden");
+  $("adminEmail").textContent = "Logged in as " + user.email;
 }
 
-function showLogin() {
-  dashboardScreen.classList.add("hidden");
-  loginScreen.classList.remove("hidden");
-  loginForm.reset();
+function showLogin(){
+  $("dashboardScreen").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("loginForm").reset();
 }
 
-async function checkSession() {
-  const { data, error } = await sb.auth.getSession();
+function showMessage(message){
+  $("dashboardMessage").textContent = message;
+}
 
-  if (error) {
-    message.textContent = error.message;
+async function api(path, options = {}){
+  const {data,error} = await sb.auth.getSession();
+
+  if(error || !data.session){
+    throw new Error("Please sign in again.");
+  }
+
+  const response = await fetch(path,{
+    ...options,
+    headers:{
+      "Content-Type":"application/json",
+      Authorization:"Bearer " + data.session.access_token,
+      ...(options.headers || {})
+    }
+  });
+
+  const result = await response.json().catch(() => ({}));
+
+  if(!response.ok){
+    throw new Error(result.error || "Request failed.");
+  }
+
+  return result;
+}
+
+function getStatus(license){
+  if(license.revoked_at) return "Revoked";
+  if(!license.redeemed_at) return "Unredeemed";
+  if(license.expires_at && new Date(license.expires_at) <= new Date()){
+    return "Expired";
+  }
+  return "Active";
+}
+
+function getDuration(license){
+  return license.duration_days === null
+    ? "Lifetime"
+    : license.duration_days + " days";
+}
+
+function formatDate(value){
+  if(!value) return "Never";
+  return new Date(value).toLocaleString();
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function updateStats(){
+  const active = licenses.filter(l => getStatus(l) === "Active").length;
+  const expired = licenses.filter(l => getStatus(l) === "Expired").length;
+  const redeemed = licenses.filter(l => !!l.redeemed_at).length;
+
+  $("activeCount").textContent = active;
+  $("expiredCount").textContent = expired;
+  $("redeemedCount").textContent = redeemed;
+  $("totalCount").textContent = licenses.length;
+}
+
+function renderLicenses(){
+  const search = $("searchBox").value.toLowerCase();
+  const filtered = licenses.filter(l =>
+    String(l.redeemed_by || "").toLowerCase().includes(search) ||
+    String(l.note || "").toLowerCase().includes(search)
+  );
+
+  if(!filtered.length){
+    $("licenseRows").innerHTML =
+      '<tr><td colspan="6">No licences found.</td></tr>';
     return;
   }
 
-  if (data.session) {
-    showDashboard(data.session.user);
-  } else {
-    showLogin();
+  $("licenseRows").innerHTML = filtered.map(l => {
+    const status = getStatus(l);
+    const statusClass = status.toLowerCase();
+
+    return `
+      <tr>
+        <td>${escapeHTML(l.note || "—")}</td>
+        <td>${escapeHTML(getDuration(l))}</td>
+        <td>${escapeHTML(l.redeemed_by || "Not redeemed")}</td>
+        <td class="status ${statusClass}">${status}</td>
+        <td>${escapeHTML(formatDate(l.expires_at))}</td>
+        <td>
+          <div class="actions">
+            ${!l.revoked_at ? `
+              <button class="secondary" data-action="extend" data-id="${l.id}">
+                Extend
+              </button>
+              <button class="danger" data-action="revoke" data-id="${l.id}">
+                Revoke
+              </button>
+            ` : "—"}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function loadLicenses(){
+  showMessage("");
+  $("licenseRows").innerHTML =
+    '<tr><td colspan="6">Loading licences...</td></tr>';
+
+  try{
+    licenses = await api("/api/licenses");
+    updateStats();
+    renderLicenses();
+  }catch(error){
+    $("licenseRows").innerHTML =
+      '<tr><td colspan="6">Could not load licences.</td></tr>';
+    showMessage(error.message);
   }
 }
 
-loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  message.textContent = "";
-  loginButton.disabled = true;
-  loginButton.textContent = "Signing in...";
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  const { data, error } = await sb.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    message.textContent = error.message;
-  } else {
-    showDashboard(data.user);
-  }
-
-  loginButton.disabled = false;
-  loginButton.textContent = "Sign in";
+$("duration").addEventListener("change",()=>{
+  $("customBox").classList.toggle(
+    "hidden",
+    $("duration").value !== "custom"
+  );
 });
 
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  const { error } = await sb.auth.signOut();
+$("createForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  showMessage("");
 
-  if (error) {
-    document.getElementById("dashboardMessage").textContent = error.message;
+  let duration = $("duration").value;
+
+  if(duration === "custom"){
+    duration = Number($("customDays").value);
+
+    if(!Number.isSafeInteger(duration) || duration < 1 || duration > 36500){
+      showMessage("Enter a whole number between 1 and 36500.");
+      return;
+    }
+  }else if(duration === "lifetime"){
+    duration = null;
+  }else{
+    duration = Number(duration);
+  }
+
+  $("createButton").disabled = true;
+  $("createButton").textContent = "Generating...";
+
+  try{
+    const result = await api("/api/licenses",{
+      method:"POST",
+      body:JSON.stringify({
+        duration_days:duration,
+        note:$("note").value.trim()
+      })
+    });
+
+    latestKey = result.key;
+    $("newKey").textContent = latestKey;
+    $("successBox").classList.remove("hidden");
+    $("createForm").reset();
+    $("customBox").classList.add("hidden");
+
+    await loadLicenses();
+    showMessage("Licence created successfully.");
+  }catch(error){
+    showMessage(error.message);
+  }finally{
+    $("createButton").disabled = false;
+    $("createButton").textContent = "Generate licence";
+  }
+});
+
+$("copyKeyButton").addEventListener("click",async()=>{
+  if(!latestKey) return;
+
+  try{
+    await navigator.clipboard.writeText(latestKey);
+    $("copyKeyButton").textContent = "Copied!";
+  }catch(error){
+    showMessage("Copy failed. Select and copy the key manually.");
+  }
+});
+
+$("licenseRows").addEventListener("click",async event=>{
+  const button = event.target.closest("button[data-action]");
+  if(!button) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+
+  if(action === "revoke"){
+    if(!confirm("Are you sure you want to revoke this licence?")) return;
+
+    button.disabled = true;
+
+    try{
+      await api(`/api/licenses/${id}/revoke`,{method:"POST"});
+      await loadLicenses();
+      showMessage("Licence revoked.");
+    }catch(error){
+      showMessage(error.message);
+      button.disabled = false;
+    }
+  }
+
+  if(action === "extend"){
+    const answer = prompt("How many days should be added?");
+    if(answer === null) return;
+
+    const days = Number(answer);
+
+    if(!Number.isSafeInteger(days) || days < 1 || days > 36500){
+      showMessage("Enter a whole number between 1 and 36500.");
+      return;
+    }
+
+    button.disabled = true;
+
+    try{
+      await api(`/api/licenses/${id}/extend`,{
+        method:"POST",
+        body:JSON.stringify({days})
+      });
+
+      await loadLicenses();
+      showMessage("Licence extended.");
+    }catch(error){
+      showMessage(error.message);
+      button.disabled = false;
+    }
+  }
+});
+
+$("searchBox").addEventListener("input",renderLicenses);
+$("refreshButton").addEventListener("click",loadLicenses);
+
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  $("message").textContent = "";
+  $("loginButton").disabled = true;
+  $("loginButton").textContent = "Signing in...";
+
+  const {data,error} = await sb.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+
+  if(error){
+    $("message").textContent = error.message;
+  }else{
+    showDashboard(data.user);
+    await loadLicenses();
+  }
+
+  $("loginButton").disabled = false;
+  $("loginButton").textContent = "Sign in";
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+  const {error} = await sb.auth.signOut();
+
+  if(error){
+    showMessage(error.message);
     return;
   }
 
   showLogin();
 });
 
-sb.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT" || !session) {
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event === "SIGNED_OUT" || !session){
     showLogin();
-  } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+  }else if(event === "SIGNED_IN" || event === "TOKEN_REFRESHED"){
     showDashboard(session.user);
   }
 });
+
+async function checkSession(){
+  const {data,error} = await sb.auth.getSession();
+
+  if(error){
+    $("message").textContent = error.message;
+    return;
+  }
+
+  if(data.session){
+    showDashboard(data.session.user);
+    await loadLicenses();
+  }else{
+    showLogin();
+  }
+}
 
 checkSession();
 </script>
