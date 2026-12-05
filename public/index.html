@@ -42,7 +42,7 @@ button:hover{background:#7c3aed}
 const SUPABASE_URL = "https://yuspmmdezbpolburxpsc.supabase.co/rest/v1/";
 const SUPABASE_ANON_KEY = "sb_publishable_gb8fwqykabbIutUrdLZr8w_l7YgySsg";
 
-const supabase = window.supabase.createClient(
+const sb = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
@@ -60,7 +60,7 @@ form.addEventListener("submit", async (event) => {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await sb.auth.signInWithPassword({
     email,
     password
   });
